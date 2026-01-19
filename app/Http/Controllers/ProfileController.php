@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Validation\Rule;
 class ProfileController extends Controller
 {
     //
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
     public function index()
     {
         return view('profile');
@@ -15,12 +20,11 @@ class ProfileController extends Controller
 
     public function update(Request $request)
     {
-        // لتجربة كتابة ملف نصي بسيط
-        // \Illuminate\Support\Facades\Storage::disk('public')->put('test.txt', 'This is a test');
-        // return 'تم إنشاء الملف';
+        $user_id= auth()->user()->id;
+
         $data = $request->validate([
             'name' => 'required|min:3',
-            'email' => ['required', 'email'],
+            'email' => ['required', 'email',Rule::unique('users')->ignore($user_id)],
             'password' => 'nullable|confirmed|min:8',
             'image' => 'nullable|mimes:jpeg,jpg,png|max:10240'
         ]);
@@ -33,10 +37,15 @@ class ProfileController extends Controller
             $file = $request->file('image');
             if ($file->isValid()) {
                 $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-
-                $path = $file->storeAs('images/users', $filename, 'public');
-                return dd($path);
+                $path = $file->store('/images/users', 'public');
+                $data['image'] = '/storage/' . $path;
+            }else {
+                return back()->withErrors(['image' => 'ملف الصورة غير صالح']);
             }
         }
+
+        User::findOrFail($user_id)->update($data);
+        return back();
+
     }
 }

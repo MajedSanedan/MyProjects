@@ -17,7 +17,7 @@
                         @method('PATCH')
                         <div class="mb-3">
                             <label for="name" class="form-label">الاسم</label>
-                            <input type="text" name="name" id="name" class="form-control" autocomplete="name"
+                            <input type="text" name="name" id="name" class="form-control" @error('name') is-invalid @enderror autocomplete="name"
                                 autofocus value="{{ Auth::user()->name }}">
                             @error('name')
                                 <div class="text-danger mt-1">{{ $message }}</div>    
@@ -33,7 +33,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="password" class="form-label">كلمة المرور</label>
-                            <input type="password" name="password" id="password" class="form-control" autocomplete="password"
+                            <input type="password" name="password" id="password" class="form-control" @error('password') is-invalid @enderror autocomplete="password"
                                 autofocus value="{{ Auth::user()->password }}">
                                   @error('password')
                                 <div class="text-danger mt-1">{{ $message }}</div>    
@@ -73,5 +73,14 @@
             </div>
         </div>
     </div>
+
+    <script>
+
+        document.getElementById('image').addEventListener('change', function (e) {
+            var fileName = e.target.files[0].name;
+            document.getElementById('image-label').innerText = fileName;
+        });
+
+    </script>
 
 @endsection

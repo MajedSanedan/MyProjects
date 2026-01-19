@@ -37,11 +37,11 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title'=>'required',
-            'description'=>'required',
+            'title' => 'required',
+            'description' => 'required',
 
         ]);
-        $data['user_id']= Auth::id();
+        $data['user_id'] = Auth::id();
         Project::create($data);
         return redirect('/projects');
     }
@@ -52,7 +52,10 @@ class ProjectController extends Controller
     public function show(Project $project)
     {
         //
-        return view('projects.show',compact('project'));
+        if ($project->user_id !== Auth::id()) {
+            abort(403);
+        }
+        return view('projects.show', compact('project'));
     }
 
     /**
@@ -60,7 +63,8 @@ class ProjectController extends Controller
      */
     public function edit(Project $project)
     {
-        return view('projects.edit',compact('project'));
+        abort_if($project->user_id !== Auth::id(),403); 
+        return view('projects.edit', compact('project'));
     }
 
     /**
@@ -69,13 +73,13 @@ class ProjectController extends Controller
     public function update(Request $request, Project $project)
     {
         $data = $request->validate([
-            'title'=>'sometimes|required',
-            'description'=>'sometimes|required',
-            'status'=>'sometimes|required',
+            'title' => 'sometimes|required',
+            'description' => 'sometimes|required',
+            'status' => 'sometimes|required',
         ]);
         $project->update($data);
 
-        return redirect('/projects/'.$project->id);
+        return redirect('/projects/' . $project->id);
     }
 
     /**

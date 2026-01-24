@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
+<div class="container col-xl-7 col-lg-8 col-md-10 col-12">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Login') }}</div>
+            <div class="card ">
+                <div class="card-header ">{{ __('Login') }}</div>
+               @include('logo')
 
                 <div class="card-body">
                     <form method="POST" action="{{ route('login') }}">
